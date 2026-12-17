@@ -13,6 +13,9 @@ local VISE profile. This is reconstructed code, not the original source.
 
 ## Installation
 
+- Download the `VIPiss-VISE-Portable` artifact from a successful GitHub Actions
+  run and extract it into the existing VISE directory. It contains
+  `plugins/VIPiss.asi`, this README and the license, but not VISE or VISE Menu.
 - Windows / Wine VISE host: put `VIPiss.asi` in VISE's `plugins/`. Remove
   the older `JasonPiss-vise.asi` first to avoid loading both copies.
 - Native Linux VISE host: `libvipiss.so` is built as an experimental
@@ -46,23 +49,25 @@ this fallback can miss NPCs. Do not assume compatibility with other game builds.
 ## Build and validate
 
 ```sh
+cargo fmt --all -- --check
 cargo test
 cargo clippy --all-targets -- -D warnings
 cargo build --release
-cargo build --release --target x86_64-pc-windows-gnu
 ```
 
-GitHub Actions runs these checks, including the Windows GNU cross-build, on
-pushes and pull requests.
+GitHub Actions runs these checks on Linux and builds and tests natively on
+Windows using the MSVC toolchain on pushes and pull requests. The Windows job
+uploads the `VIPiss-VISE-Portable` installation artifact.
 
-The Linux output is `target/release/libvipiss.so`; rename the Windows
-output `target/x86_64-pc-windows-gnu/release/vipiss.dll` to
-`VIPiss.asi`. Cross-compiling Windows requires the corresponding Rust
-target and MinGW-w64. A C mock host for the VISE ABI lives in
-`tests/host_smoke.c`; it validates registration, one synthetic key/tick and
-shutdown, not real native behavior. `tests/win_menu_smoke.c` provides a Windows
-mock menu and host to exercise delayed menu loading, settings persistence and
-shutdown; neither mock replaces an in-game test.
+The Linux output is `target/release/libvipiss.so`; rename the native Windows
+output `target/release/vipiss.dll` to `VIPiss.asi`. Cross-compiling from Linux
+is also possible with `cargo build --release --target x86_64-pc-windows-gnu`;
+this requires the corresponding Rust target and MinGW-w64. A C mock host for
+the VISE ABI lives in `tests/host_smoke.c`; it validates registration, one
+synthetic key/tick and shutdown, not real native behavior.
+`tests/win_menu_smoke.c` provides a Windows mock menu and host to exercise
+delayed menu loading, settings persistence and shutdown; neither mock replaces
+an in-game test.
 
 The original package and C++ reconstruction under `JasonPiss-1.0.0/`, as well
 as the original `README.txt`, are local reference material ignored by Git.
